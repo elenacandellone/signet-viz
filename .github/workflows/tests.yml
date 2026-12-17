@@ -1,0 +1,42 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pip:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - python-version: "3.10"
+            extras: test
+          - python-version: "3.13"
+            extras: test,fast
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install ".[${{ matrix.extras }}]"
+      - run: pytest
+
+  graph-tool: # only available from conda-forge
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: test
+          create-args: >-
+            -c conda-forge python=3.12 graph-tool-base python-igraph matplotlib-base
+            networkx numpy pandas pytest pip
+      - run: pip install --no-deps .
+      - run: pytest

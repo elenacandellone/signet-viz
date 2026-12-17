@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: "signet-viz: force-directed layouts for signed networks"
+type: software
+authors:
+  - family-names: Candellone
+    given-names: Elena
+version: 0.1.0
+license: MIT
+repository-code: https://github.com/elenacandellone/signed-spring-layout
+references:
+  - type: article
+    title: Graph drawing by force-directed placement
+    authors:
+      - family-names: Fruchterman
+        given-names: Thomas M. J.
+      - family-names: Reingold
+        given-names: Edward M.
+    journal: "Software: Practice and Experience"
+    volume: 21
+    issue: 11
+    start: 1129
+    end: 1164
+    year: 1991

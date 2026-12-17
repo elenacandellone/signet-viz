@@ -1,6 +1,0 @@
-igraph
-matplotlib
-notebook
-numpy
-pandas
-pycairo
