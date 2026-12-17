@@ -7,13 +7,19 @@ Based on the world-famous Fruchterman-Reingold algorithm for network visualizati
 ## Installation
 
 ```
-pip install git+https://github.com/elenacandellone/signet-viz.git
+pip install signet-viz
 ```
 
 For networks with thousands of nodes, install it with [Numba](https://numba.pydata.org), which makes the layout much faster:
 
 ```
-pip install "signet-viz[fast] @ git+https://github.com/elenacandellone/signet-viz.git"
+pip install "signet-viz[fast]"
+```
+
+To get the newest, unreleased version from GitHub instead:
+
+```
+pip install git+https://github.com/elenacandellone/signet-viz.git
 ```
 
 ## Usage
