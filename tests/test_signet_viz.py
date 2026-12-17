@@ -189,3 +189,49 @@ def test_draw_graph_tool(graph):
     T, signs = to_graph_tool(graph)
     ax = sv.draw(T, sv.signed_spring_layout(T, sign=signs), sign=signs, ax=Figure().subplots())
     assert len(ax.collections[0].get_segments()) == graph.es['sign'].count(-1)
+
+
+# Nodes without positive edges
+
+@pytest.fixture
+def graph_with_outlier(graph):
+    graph.add_vertex()
+    graph.add_edges([(40, i) for i in range(0, 40, 2)], attributes={'sign': [-1] * 20})
+    return graph
+
+
+def test_pull_outliers(graph_with_outlier):
+    before = sv.signed_spring_layout(graph_with_outlier)
+    after = sv.signed_spring_layout(graph_with_outlier, pull_outliers=True)
+    centre = before[:40].mean(axis=0)
+    np.testing.assert_array_equal(after[:40], before[:40])  # the others stay where they were
+    distance_before, distance_after = (np.linalg.norm(p[40] - centre) for p in (before, after))
+    assert distance_after < distance_before
+    assert distance_after > np.median(np.linalg.norm(after[:40] - centre, axis=1))
+    np.testing.assert_allclose((after[40] - centre) / distance_after, (before[40] - centre) / distance_before)
+
+
+@pytest.mark.parametrize('signs', [[1, 1], [-1, -1]])
+def test_pull_outliers_does_nothing_if_all_nodes_are_alike(signs):
+    g = make_igraph(3, [(0, 1), (1, 2)], signs)
+    np.testing.assert_array_equal(sv.signed_spring_layout(g, pull_outliers=True), sv.signed_spring_layout(g))
+
+
+@pytest.mark.parametrize('convert', [lambda g: g, to_networkx])
+def test_hide_outliers(graph_with_outlier, convert):
+    from matplotlib.figure import Figure
+    old = graph_with_outlier
+    # Put the outlier first, so that every later node changes position when it is hidden
+    g = make_igraph(41, [((a + 1) % 41, (b + 1) % 41) for a, b in old.get_edgelist()], old.es['sign'])
+    colors, sizes = ['green'] + ['black'] * 40, [99] + [5] * 40
+    ax = sv.draw(convert(g), ax=Figure().subplots(), node_color=colors, node_size=sizes,
+                 labels=['outlier'] + ['x'] * 40, hide_outliers=True)
+    negative, positive, nodes = ax.collections
+    assert len(nodes.get_offsets()) == 40
+    assert set(nodes.get_sizes()) == {5}
+    assert len(np.unique(nodes.get_facecolors(), axis=0)) == 1
+    assert {text.get_text() for text in ax.texts} == {'x'}
+    assert len(negative.get_segments()) == g.es['sign'].count(-1) - 20
+    assert len(positive.get_segments()) == g.es['sign'].count(1)
+    points = {tuple(p) for p in nodes.get_offsets()}
+    assert all(tuple(end) in points for lines in (negative, positive) for s in lines.get_segments() for end in s)
