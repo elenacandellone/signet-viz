@@ -5,6 +5,8 @@ type: software
 authors:
   - family-names: Candellone
     given-names: Elena
+    affiliation: Utrecht University
+    orcid: https://orcid.org/0000-0002-8473-3492
 version: 0.1.0
 license: MIT
 repository-code: https://github.com/elenacandellone/signet-viz

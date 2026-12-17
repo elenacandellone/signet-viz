@@ -2,6 +2,13 @@
 import numpy as np
 
 
+def has_positive_edge(n, edges, signs):
+    """For each of the n nodes, whether it has a positive edge to another node."""
+    mask = np.zeros(n, dtype=bool)
+    mask[edges[(signs > 0) & (edges[:, 0] != edges[:, 1])]] = True
+    return mask
+
+
 def read_graph(graph, sign):
     """Return (nodes, edges, signs, to_native) for an igraph, networkx or graph-tool graph.
 

@@ -1,12 +1,27 @@
 """Signed force-directed layout."""
 import numpy as np
 
-from ._graphs import read_graph
+from ._graphs import has_positive_edge, read_graph
 from ._repulsion import EPS, repulsion
 
 
+def _pull_in(pos, outliers):
+    """Move outliers that are far away to a circle just outside the other nodes."""
+    if outliers.all() or not outliers.any():
+        return pos
+    centre = pos[~outliers].mean(axis=0)
+    offset = pos - centre
+    distance = np.linalg.norm(offset, axis=1)
+    # A percentile, so that a few other distant nodes don't make the circle huge
+    limit = 1.25 * np.percentile(distance[~outliers], 95)
+    far = outliers & (distance > limit)
+    pos = pos.copy()
+    pos[far] = centre + offset[far] / distance[far, None] * limit
+    return pos
+
+
 def signed_spring_layout(graph, iterations=100, area=100.0, t=1.0, cooling_factor=0.99, radius=50.0, seed=42,
-                         gravity=0.3, sign='sign', negative_strength=1.0):
+                         gravity=0.3, sign='sign', negative_strength=1.0, pull_outliers=False):
     """Fruchterman-Reingold layout for signed graphs from igraph, networkx or graph-tool.
 
     All nodes repel each other; positive edges attract and negative edges add
@@ -28,6 +43,8 @@ def signed_spring_layout(graph, iterations=100, area=100.0, t=1.0, cooling_facto
         name or an edge property map
     negative_strength : multiplies the extra repulsion along negative edges
         (0 ignores them)
+    pull_outliers : nodes without positive edges end up far from the rest; True
+        moves them to a circle just outside the other nodes, keeping their direction
 
     Returns
     -------
@@ -74,6 +91,8 @@ def signed_spring_layout(graph, iterations=100, area=100.0, t=1.0, cooling_facto
         # Cool down
         t *= cooling_factor
 
+    if pull_outliers:
+        pos = _pull_in(pos, ~has_positive_edge(n, edges, signs))
     return to_native(pos)
 
 

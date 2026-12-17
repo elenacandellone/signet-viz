@@ -50,6 +50,16 @@ igraph and networkx are installed with the package. graph-tool is optional and n
 - `gravity` (default 0.3) is a weak pull towards the centre that keeps groups without positive edges between them from drifting apart; 0 turns it off.
 - `iterations` (default 100) sets the number of steps.
 
+Nodes without any positive edges end up far from the rest and can squash the picture. There are two ways around this:
+
+```python
+# Move them to just outside the other nodes
+pos = sv.signed_spring_layout(g, pull_outliers=True)
+
+# Or leave them, and their edges, out of the plot
+sv.draw(g, hide_outliers=True)
+```
+
 `signed_spring_layout` was previously called `signed_fruchterman_reingold`; the old name still works.
 
 ## Development
