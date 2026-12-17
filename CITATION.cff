@@ -7,6 +7,16 @@ authors:
     given-names: Elena
     affiliation: Utrecht University
     orcid: https://orcid.org/0000-0002-8473-3492
+abstract: >-
+  signet-viz draws signed networks, which have positive and negative edges. It
+  adapts the Fruchterman-Reingold force-directed layout so that positive edges
+  attract and negative edges repel, and works with igraph, networkx and graph-tool.
+keywords:
+  - signed networks
+  - graph layout
+  - network visualization
+  - Fruchterman-Reingold
+  - polarization
 version: 0.1.0
 license: MIT
 repository-code: https://github.com/elenacandellone/signet-viz
@@ -24,3 +34,4 @@ references:
     start: 1129
     end: 1164
     year: 1991
+    doi: 10.1002/spe.4380211102

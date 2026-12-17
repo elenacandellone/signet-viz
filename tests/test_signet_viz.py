@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import igraph as ig
 import matplotlib
 import networkx as nx
@@ -140,6 +143,14 @@ def test_numba_matches_numpy():
     np.testing.assert_allclose(_repulsion._repulsion_numba(pos, 0.5), _repulsion._repulsion_numpy(pos, 0.5), rtol=1e-6)
 
 
+def test_large_layout_is_the_same_with_and_without_numba(monkeypatch):
+    pytest.importorskip('numba')
+    g = sv.generate_signed_polarized_network(300, p_intra=0.05, p_inter=0.02, seed=1)
+    with_numba = sv.signed_spring_layout(g, iterations=10)
+    monkeypatch.setattr(_repulsion, 'numba', None)
+    np.testing.assert_allclose(with_numba, sv.signed_spring_layout(g, iterations=10), atol=1e-6)
+
+
 # Importing and generating networks
 
 def test_mickey_edges_are_counted_once():
@@ -182,6 +193,13 @@ def test_draw(graph, convert):
         assert len(negative.get_segments()) == graph.es['sign'].count(-1)
         assert len(positive.get_segments()) == graph.es['sign'].count(1)
         assert len(ax.texts) == (40 if options.get('labels') else 0)
+
+
+def test_draw_uses_the_current_axes(graph):
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots()
+    assert sv.draw(graph, node_size=5, edge_width=1) is ax
+    plt.close(fig)
 
 
 def test_draw_graph_tool(graph):
@@ -235,3 +253,163 @@ def test_hide_outliers(graph_with_outlier, convert):
     assert len(positive.get_segments()) == g.es['sign'].count(1)
     points = {tuple(p) for p in nodes.get_offsets()}
     assert all(tuple(end) in points for lines in (negative, positive) for s in lines.get_segments() for end in s)
+
+
+# Input that used to give wrong results without an error
+
+@pytest.mark.parametrize('signs, message', [
+    ([1, None], '1 of 2 edges have no sign'),
+    ([1, float('nan')], '1 of 2 edges have no sign'),
+    ([True, False], 'True/False'),
+    (['+', '-'], 'must be numbers'),
+])
+def test_unusable_signs(signs, message):
+    g = make_igraph(3, [(0, 1), (1, 2)], signs)
+    for graph in (g, to_networkx(g)):
+        with pytest.raises(ValueError, match=message):
+            sv.signed_spring_layout(graph)
+
+
+def test_unusable_signs_graph_tool(graph):
+    T, signs = to_graph_tool(graph)
+    with pytest.raises(KeyError, match="no attribute 'sign'"):
+        sv.signed_spring_layout(T)
+    with pytest.raises(ValueError, match='True/False'):
+        sv.signed_spring_layout(T, sign=signs.copy('bool'))
+
+
+@pytest.mark.parametrize('g', [ig.Graph.Ring(4), nx.cycle_graph(4)])
+def test_missing_sign_attribute(g):
+    with pytest.raises(KeyError, match="no attribute 'sign'"):
+        sv.signed_spring_layout(g)
+
+
+def test_zero_sign_means_no_edge():
+    with_zero = make_igraph(4, [(0, 1), (1, 2), (2, 3)], [1, 0, -1])
+    without = make_igraph(4, [(0, 1), (2, 3)], [1, -1])
+    np.testing.assert_array_equal(sv.signed_spring_layout(with_zero), sv.signed_spring_layout(without))
+
+
+@pytest.mark.parametrize('options', [
+    {'area': 0}, {'area': -1}, {'area': float('nan')}, {'radius': 0}, {'iterations': -1}, {'t': -1},
+    {'cooling_factor': -1}, {'gravity': -1}, {'negative_strength': -1},
+])
+def test_invalid_parameters(graph, options):
+    with pytest.raises(ValueError, match=next(iter(options))):
+        sv.signed_spring_layout(graph, **options)
+
+
+def test_matrix_with_numeric_names_read_from_csv(tmp_path):
+    names = [1, 2, 3]
+    pd.DataFrame([[0, 1, -1], [1, 0, 1], [-1, 1, 0]], index=names, columns=names).to_csv(tmp_path / 'm.csv')
+    edgelist = sv.edgelist_from_adjacency_matrix(pd.read_csv(tmp_path / 'm.csv', index_col=0))
+    assert edgelist.values.tolist() == [[1, 2, 1], [1, 3, -1], [2, 3, 1]]
+
+
+def test_symmetric_matrix_with_columns_in_another_order():
+    matrix = sv.load_mickey()
+    shuffled = matrix[matrix.columns[::-1]]
+    pd.testing.assert_frame_equal(sv.edgelist_from_adjacency_matrix(shuffled),
+                                  sv.edgelist_from_adjacency_matrix(matrix))
+
+
+def test_symmetric_matrix_with_rounding_errors():
+    df = pd.DataFrame([[0, 0.3], [0.1 + 0.2, 0]], index=list('ab'), columns=list('ab'))
+    assert len(sv.edgelist_from_adjacency_matrix(df)) == 1
+
+
+def test_rectangular_matrix():
+    df = pd.DataFrame([[1, 0, -1]], index=['a'], columns=list('xyz'))
+    assert sv.edgelist_from_adjacency_matrix(df).values.tolist() == [['a', 'x', 1], ['a', 'z', -1]]
+
+
+@pytest.mark.parametrize('df, message', [
+    (pd.DataFrame([['', '+'], ['+', '']], index=list('ab'), columns=list('ab')), 'only numbers'),
+    (pd.DataFrame([[0, 1], [1, 0]], index=list('aa'), columns=list('aa')), 'repeated'),
+])
+def test_unusable_matrix(df, message):
+    with pytest.raises(ValueError, match=message):
+        sv.edgelist_from_adjacency_matrix(df)
+
+
+@pytest.mark.parametrize('columns', [
+    {'source': ['a'], 'target': ['b'], 'sign': [-1]},
+    {'sign': [-1], 'target': ['b'], 'source': ['a']},
+    {'year': [1999], 'source': ['a'], 'target': ['b'], 'weight': [-1]},
+    {'from': ['a'], 'to': ['b'], 'relation': [-1], 'year': [1999]},
+])
+def test_edge_list_columns(columns):
+    g = sv.graph_from_edgelist(pd.DataFrame(columns))
+    assert g.vs['name'] == ['a', 'b']
+    assert g.es['sign'] == [-1]
+
+
+@pytest.mark.parametrize('columns', [{'source': ['a'], 'target': ['b']}, {'from': ['a'], 'to': ['b']}])
+def test_edge_list_without_signs(columns):
+    with pytest.raises(ValueError, match='sign'):
+        sv.graph_from_edgelist(pd.DataFrame(columns))
+
+
+def test_generator_rejects_impossible_probabilities():
+    with pytest.raises(ValueError, match='p_intra'):
+        sv.generate_signed_polarized_network(5, p_intra=2)
+
+
+def test_draw_rejects_wrong_number_of_positions(graph):
+    with pytest.raises(ValueError, match='positions for 5 nodes'):
+        sv.draw(graph, [[0, 0]] * 5)
+
+
+@pytest.mark.parametrize('g', [ig.Graph(), ig.Graph(1), make_igraph(3, [(0, 1), (1, 2)], [-1, -1])])
+def test_draw_small_graphs(g):
+    from matplotlib.figure import Figure
+    for hide in (False, True):
+        sv.draw(g, ax=Figure().subplots(), hide_outliers=hide)
+
+
+# Properties that should hold for any graph
+
+@pytest.mark.parametrize('seed', range(10))
+def test_random_graphs(seed):
+    rng = np.random.default_rng(seed)
+    n, m = rng.integers(2, 80), rng.integers(0, 300)
+    g = make_igraph(int(n), rng.integers(0, n, (m, 2)).tolist(), rng.choice([-2.5, -1, 0, 1, 3], m).tolist())
+    pos = sv.signed_spring_layout(g, seed=seed, pull_outliers=bool(seed % 2))
+    assert pos.shape == (n, 2)
+    assert np.isfinite(pos).all()
+    assert np.linalg.norm(pos, axis=1).max() <= 50 + 1e-9
+    np.testing.assert_array_equal(pos, sv.signed_spring_layout(g, seed=seed, pull_outliers=bool(seed % 2)))
+
+
+def test_only_the_sign_of_the_weights_matters(graph):
+    expected = sv.signed_spring_layout(graph)
+    graph.es['sign'] = [7.5 * s for s in graph.es['sign']]
+    np.testing.assert_array_equal(sv.signed_spring_layout(graph), expected)
+
+
+def test_seed_changes_the_layout(graph):
+    assert not np.allclose(sv.signed_spring_layout(graph, seed=1), sv.signed_spring_layout(graph, seed=2))
+
+
+def test_input_graph_is_not_changed(graph):
+    before = graph.copy()
+    sv.signed_spring_layout(graph, pull_outliers=True)
+    assert graph.get_edgelist() == before.get_edgelist()
+    assert graph.es['sign'] == before.es['sign']
+    assert graph.attributes() == before.attributes() and graph.vs.attributes() == before.vs.attributes()
+
+
+@pytest.mark.parametrize('p_intra, p_inter', [(0.8, 0.2), (0.3, 0.3), (0.15, 0.1)])
+@pytest.mark.parametrize('seed', range(3))
+def test_recovers_planted_groups(p_intra, p_inter, seed):
+    g = sv.generate_signed_polarized_network(40, p_intra, p_inter, seed=seed)
+    pos = sv.signed_spring_layout(g, seed=seed)
+    to_a, to_b = (np.linalg.norm(pos - pos[group].mean(axis=0), axis=1) for group in (slice(0, 40), slice(40, 80)))
+    correct = np.where(np.arange(80) < 40, to_a < to_b, to_b < to_a)
+    assert correct.mean() > 0.95
+
+
+def test_version_is_the_same_everywhere():
+    root = Path(__file__).parents[1]
+    assert f'\nversion: {sv.__version__}\n' in (root / 'CITATION.cff').read_text(encoding='utf-8')
+    assert json.loads((root / 'codemeta.json').read_text(encoding='utf-8'))['version'] == sv.__version__

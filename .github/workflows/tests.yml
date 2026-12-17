@@ -2,6 +2,7 @@ name: Tests
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -9,20 +10,35 @@ permissions:
 
 jobs:
   pip:
-    runs-on: ubuntu-latest
+    name: ${{ matrix.os }}, Python ${{ matrix.python-version }} (${{ matrix.extras }})
+    runs-on: ${{ matrix.os }}-latest
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu, macos, windows]
+        python-version: ["3.10", "3.14"]
+        extras: ["test", "test,fast"]
         include:
-          - python-version: "3.10"
-            extras: test
-          - python-version: "3.13"
-            extras: test,fast
+          - {os: ubuntu, python-version: "3.11", extras: "test,fast"}
+          - {os: ubuntu, python-version: "3.12", extras: "test,fast"}
+          - {os: ubuntu, python-version: "3.13", extras: "test,fast"}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install ".[${{ matrix.extras }}]"
+      - run: pytest
+
+  oldest-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - run: pip install uv
+      - run: uv pip install --system --resolution lowest-direct ".[test,fast]"
       - run: pytest
 
   graph-tool: # only available from conda-forge
@@ -40,3 +56,25 @@ jobs:
             networkx numpy pandas pytest pip
       - run: pip install --no-deps .
       - run: pytest
+
+  notebook: # downloads the Senate and House networks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install ".[fast]" notebook
+      - run: jupyter nbconvert --to notebook --execute viz.ipynb --output executed.ipynb
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install build twine cffconvert
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - run: cffconvert --validate

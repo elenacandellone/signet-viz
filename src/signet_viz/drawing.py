@@ -23,6 +23,8 @@ def draw(graph, pos=None, sign='sign', ax=None, positive_color='blue', negative_
     if isinstance(pos, dict) or hasattr(pos, 'get_2d_array'):  # networkx, graph-tool
         pos = [pos[v] for v in nodes]
     xy = np.array([list(p) for p in pos], dtype=float).reshape(-1, 2)
+    if len(xy) != len(nodes):
+        raise ValueError(f'Got positions for {len(xy)} nodes, but the graph has {len(nodes)}')
 
     if labels is True:
         has_names = hasattr(graph, 'vs') and 'name' in graph.vs.attributes()
