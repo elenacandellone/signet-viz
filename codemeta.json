@@ -1,0 +1,28 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "type": "SoftwareSourceCode",
+  "name": "signet-viz",
+  "description": "Force-directed layouts for signed networks, for igraph, networkx and graph-tool",
+  "version": "0.1.0",
+  "license": "https://spdx.org/licenses/MIT",
+  "codeRepository": "https://github.com/elenacandellone/signet-viz",
+  "issueTracker": "https://github.com/elenacandellone/signet-viz/issues",
+  "continuousIntegration": "https://github.com/elenacandellone/signet-viz/actions",
+  "readme": "https://github.com/elenacandellone/signet-viz/blob/main/README.md",
+  "programmingLanguage": "Python",
+  "runtimePlatform": "Python 3.10 or later",
+  "softwareRequirements": ["igraph", "matplotlib", "networkx", "numpy", "pandas"],
+  "softwareSuggestions": ["numba", "graph-tool"],
+  "keywords": ["signed networks", "graph layout", "network visualization", "Fruchterman-Reingold", "polarization"],
+  "developmentStatus": "active",
+  "author": [
+    {
+      "type": "Person",
+      "id": "https://orcid.org/0000-0002-8473-3492",
+      "givenName": "Elena",
+      "familyName": "Candellone",
+      "affiliation": {"type": "Organization", "name": "Utrecht University"}
+    }
+  ],
+  "referencePublication": "https://doi.org/10.1002/spe.4380211102"
+}

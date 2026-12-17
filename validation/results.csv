@@ -1,0 +1,61 @@
+network,noise,layout,mean,std
+dense,0.0,signed,1.0,0.0
+dense,0.0,"signed, negative_strength=10",1.0,0.0
+dense,0.0,negative edges ignored,1.0,0.0
+dense,0.0,signs ignored (igraph),0.99,0.01
+dense,0.1,signed,1.0,0.0
+dense,0.1,"signed, negative_strength=10",1.0,0.0
+dense,0.1,negative edges ignored,1.0,0.0
+dense,0.1,signs ignored (igraph),0.99,0.01
+dense,0.2,signed,1.0,0.0
+dense,0.2,"signed, negative_strength=10",1.0,0.0
+dense,0.2,negative edges ignored,1.0,0.0
+dense,0.2,signs ignored (igraph),0.99,0.01
+sparse,0.0,signed,1.0,0.0
+sparse,0.0,"signed, negative_strength=10",1.0,0.0
+sparse,0.0,negative edges ignored,1.0,0.0
+sparse,0.0,signs ignored (igraph),0.6,0.05
+sparse,0.1,signed,0.99,0.01
+sparse,0.1,"signed, negative_strength=10",0.99,0.01
+sparse,0.1,negative edges ignored,0.98,0.01
+sparse,0.1,signs ignored (igraph),0.6,0.05
+sparse,0.2,signed,0.93,0.04
+sparse,0.2,"signed, negative_strength=10",0.95,0.04
+sparse,0.2,negative edges ignored,0.92,0.04
+sparse,0.2,signs ignored (igraph),0.6,0.05
+very sparse,0.0,signed,0.97,0.02
+very sparse,0.0,"signed, negative_strength=10",0.99,0.01
+very sparse,0.0,negative edges ignored,0.96,0.02
+very sparse,0.0,signs ignored (igraph),0.58,0.06
+very sparse,0.1,signed,0.86,0.12
+very sparse,0.1,"signed, negative_strength=10",0.9,0.09
+very sparse,0.1,negative edges ignored,0.86,0.11
+very sparse,0.1,signs ignored (igraph),0.58,0.06
+very sparse,0.2,signed,0.78,0.09
+very sparse,0.2,"signed, negative_strength=10",0.79,0.09
+very sparse,0.2,negative edges ignored,0.78,0.08
+very sparse,0.2,signs ignored (igraph),0.58,0.06
+mostly negative,0.0,signed,0.99,0.02
+mostly negative,0.0,"signed, negative_strength=10",1.0,0.0
+mostly negative,0.0,negative edges ignored,0.96,0.02
+mostly negative,0.0,signs ignored (igraph),0.51,0.04
+mostly negative,0.1,signed,0.6,0.07
+mostly negative,0.1,"signed, negative_strength=10",0.74,0.09
+mostly negative,0.1,negative edges ignored,0.6,0.06
+mostly negative,0.1,signs ignored (igraph),0.51,0.04
+mostly negative,0.2,signed,0.54,0.04
+mostly negative,0.2,"signed, negative_strength=10",0.57,0.06
+mostly negative,0.2,negative edges ignored,0.53,0.03
+mostly negative,0.2,signs ignored (igraph),0.51,0.04
+only negative,0.0,signed,0.66,0.09
+only negative,0.0,"signed, negative_strength=10",0.9,0.08
+only negative,0.0,negative edges ignored,0.55,0.03
+only negative,0.0,signs ignored (igraph),0.49,0.05
+only negative,0.1,signed,0.54,0.04
+only negative,0.1,"signed, negative_strength=10",0.55,0.04
+only negative,0.1,negative edges ignored,0.53,0.03
+only negative,0.1,signs ignored (igraph),0.49,0.05
+only negative,0.2,signed,0.52,0.03
+only negative,0.2,"signed, negative_strength=10",0.52,0.03
+only negative,0.2,negative edges ignored,0.51,0.03
+only negative,0.2,signs ignored (igraph),0.49,0.05

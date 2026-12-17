@@ -35,11 +35,11 @@ def signed_spring_layout(graph, iterations=100, area=100.0, t=1.0, cooling_facto
     t : largest distance a node can move in the first step
     cooling_factor : `t` is multiplied by this after every step
     radius : nodes are kept within this distance of the centre
-    seed : seed for the starting positions
+    seed : seed for the starting positions; None gives a different layout every time
     gravity : pull towards the centre, so that groups without positive ties
         between them settle instead of drifting apart (0 disables it)
     sign : name of the edge attribute holding the signs; only whether it is
-        above or below zero matters. For graph-tool, an internal edge property
+        above or below zero matters, and edges with sign 0 are ignored. For graph-tool, an internal edge property
         name or an edge property map
     negative_strength : multiplies the extra repulsion along negative edges
         (0 ignores them)
@@ -51,6 +51,14 @@ def signed_spring_layout(graph, iterations=100, area=100.0, t=1.0, cooling_facto
     Positions in the format each library draws with: an array for igraph, a
     {node: position} dict for networkx, a vertex property map for graph-tool.
     """
+    for name, value in (('area', area), ('radius', radius)):
+        if not value > 0:
+            raise ValueError(f'{name} must be above 0, got {value}')
+    for name, value in (('iterations', iterations), ('t', t), ('cooling_factor', cooling_factor),
+                        ('gravity', gravity), ('negative_strength', negative_strength)):
+        if not value >= 0:
+            raise ValueError(f'{name} must be 0 or more, got {value}')
+
     nodes, edges, signs, to_native = read_graph(graph, sign)
     n = len(nodes)
     if n == 0:

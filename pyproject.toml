@@ -10,20 +10,25 @@ readme = "README.md"
 license = { file = "LICENSE" }
 authors = [{ name = "Elena Candellone" }]
 requires-python = ">=3.10"
-keywords = ["signed networks", "graph layout", "network visualization", "Fruchterman-Reingold"]
+keywords = ["signed networks", "graph layout", "network visualization", "Fruchterman-Reingold", "polarization"]
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Visualization",
 ]
-dependencies = ["igraph>=0.10", "matplotlib", "networkx", "numpy", "pandas"]
+dependencies = ["igraph>=0.10.2", "matplotlib>=3.6", "networkx>=2.8", "numpy>=1.22", "pandas>=1.5"]
 
 [project.optional-dependencies]
-fast = ["numba"]
-test = ["pytest"]
+fast = ["numba>=0.57"]
+test = ["pytest>=7"]
 
 [project.urls]
 Repository = "https://github.com/elenacandellone/signet-viz"
+Issues = "https://github.com/elenacandellone/signet-viz/issues"
+Changelog = "https://github.com/elenacandellone/signet-viz/blob/main/CHANGELOG.md"
 
 [tool.hatch.version]
 path = "src/signet_viz/__init__.py"
@@ -32,7 +37,7 @@ path = "src/signet_viz/__init__.py"
 packages = ["src/signet_viz"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "CITATION.cff"]
+include = ["src", "tests", "validation", "CITATION.cff", "codemeta.json", "CHANGELOG.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
