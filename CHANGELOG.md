@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.3 - 2026-12-17
+
+- Add the DOI [10.5281/zenodo.25341910](https://doi.org/10.5281/zenodo.25341910), which covers all versions.
+- Correct the version number, which was still 0.1.1 in release 0.1.2.
+
+## 0.1.2 - 2026-12-17
+
+First version archived on Zenodo. The code is the same as in 0.1.1, and so is the version number it reports.
+
 ## 0.1.1 - 2026-12-17
 
 Fixed: input that gave wrong layouts or networks without an error.
