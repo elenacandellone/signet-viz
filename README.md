@@ -4,13 +4,13 @@ Based on the world-famous Fruchterman-Reingold algorithm for network visualizati
 ## Installation
 
 ```
-pip install git+https://github.com/elenacandellone/signed-spring-layout.git
+pip install git+https://github.com/elenacandellone/signet-viz.git
 ```
 
 For networks with thousands of nodes, install it with [Numba](https://numba.pydata.org), which makes the layout much faster:
 
 ```
-pip install "signet-viz[fast] @ git+https://github.com/elenacandellone/signed-spring-layout.git"
+pip install "signet-viz[fast] @ git+https://github.com/elenacandellone/signet-viz.git"
 ```
 
 ## Usage
@@ -55,8 +55,8 @@ igraph and networkx are installed with the package. graph-tool is optional and n
 ## Development
 
 ```
-git clone https://github.com/elenacandellone/signed-spring-layout.git
-cd signed-spring-layout
+git clone https://github.com/elenacandellone/signet-viz.git
+cd signet-viz
 pip install -e ".[test]"
 pytest
 ```

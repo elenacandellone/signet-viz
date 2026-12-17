@@ -7,7 +7,7 @@ authors:
     given-names: Elena
 version: 0.1.0
 license: MIT
-repository-code: https://github.com/elenacandellone/signed-spring-layout
+repository-code: https://github.com/elenacandellone/signet-viz
 references:
   - type: article
     title: Graph drawing by force-directed placement

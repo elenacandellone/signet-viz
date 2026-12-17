@@ -23,7 +23,7 @@ fast = ["numba"]
 test = ["pytest"]
 
 [project.urls]
-Repository = "https://github.com/elenacandellone/signed-spring-layout"
+Repository = "https://github.com/elenacandellone/signet-viz"
 
 [tool.hatch.version]
 path = "src/signet_viz/__init__.py"
