@@ -8,7 +8,7 @@ from .utils import (
     load_mickey,
 )
 
-__version__ = '0.1.0'
+__version__ = '0.1.1'
 
 __all__ = [
     'draw',
