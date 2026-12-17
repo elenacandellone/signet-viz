@@ -28,8 +28,11 @@ def generate_signed_polarized_network(num_nodes_per_community=10, p_intra=0.8, p
     return g
 
 def edgelist_from_adjacency_matrix(df: pd.DataFrame):
-    source, target = np.where(df != 0)
-    weights = df.values[source, target]
+    values = df.fillna(0).to_numpy()  # blank cells mean "no edge"
+    if list(df.index) == list(df.columns) and (values == values.T).all():
+        values = np.triu(values)  # symmetric matrix: list each edge only once
+    source, target = np.where(values != 0)
+    weights = values[source, target]
     edgelist = pd.DataFrame({
         'source': df.index[source],
         'target': df.columns[target],
