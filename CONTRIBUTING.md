@@ -12,3 +12,11 @@ To change the code:
 If you change the layout itself, also run `python validation/validate.py` and include the updated `validation/results.csv`.
 
 By contributing, you agree that your work is released under the [MIT licence](LICENSE).
+
+## Releasing a new version
+
+1. On a new branch, set the version in `src/signet_viz/__init__.py`, `CITATION.cff` and `codemeta.json`, update the dates, and describe the changes in `CHANGELOG.md`.
+2. Open a pull request, wait for the checks, and merge it.
+3. Only then publish a GitHub release from `main` with the tag `v` + version, such as `v0.1.4`.
+
+Publishing the release uploads the package to PyPI and archives it on Zenodo. Neither can be undone, so a mistake needs a new version. The upload stops if the tag and the package version differ.

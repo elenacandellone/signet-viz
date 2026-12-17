@@ -4,7 +4,7 @@
   "identifier": "https://doi.org/10.5281/zenodo.25341910",
   "name": "signet-viz",
   "description": "Force-directed layouts for signed networks, for igraph, networkx and graph-tool",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "dateModified": "2026-12-17",
   "license": "https://spdx.org/licenses/MIT",
   "codeRepository": "https://github.com/elenacandellone/signet-viz",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 - 2026-12-17
+
+First version on PyPI: install it with `pip install signet-viz`. The layout code is unchanged.
+
 ## 0.1.3 - 2026-12-17
 
 - Add the DOI [10.5281/zenodo.25341910](https://doi.org/10.5281/zenodo.25341910), which covers all versions.

@@ -18,7 +18,7 @@ keywords:
   - Fruchterman-Reingold
   - polarization
 doi: 10.5281/zenodo.25341910
-version: 0.1.3
+version: 0.1.4
 date-released: 2026-12-17
 license: MIT
 repository-code: https://github.com/elenacandellone/signet-viz
