@@ -1,5 +1,6 @@
 # signet-viz: signed force-directed layout
 [![Tests](https://github.com/elenacandellone/signet-viz/actions/workflows/tests.yml/badge.svg)](https://github.com/elenacandellone/signet-viz/actions/workflows/tests.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25341910.svg)](https://doi.org/10.5281/zenodo.25341910)
 
 Based on the world-famous Fruchterman-Reingold algorithm for network visualization, this (naive) adaptation for signed networks considers <span style="color:blue">attractive</span> forces for <span style="color:blue">positive</span> edges and <span style="color:red">repulsive</span> forces for <span style="color:red">negative</span> edges. This approach helps visualize the structural relationships and tensions within the network, highlighting both cohesion and division among communities.
 
@@ -97,7 +98,9 @@ The starting positions come from `seed`, which is 42 by default, so the same inp
 
 ## How to cite
 
-Use the "Cite this repository" button on GitHub, or the details in [CITATION.cff](https://github.com/elenacandellone/signet-viz/blob/main/CITATION.cff). Please also cite Fruchterman and Reingold (1991), below.
+Candellone, E. (2026). *signet-viz: force-directed layouts for signed networks*. Zenodo. https://doi.org/10.5281/zenodo.25341910
+
+This DOI covers all versions. To cite the exact version you used, take its own DOI from the Zenodo page. You can also use the "Cite this repository" button on GitHub, or the details in [CITATION.cff](https://github.com/elenacandellone/signet-viz/blob/main/CITATION.cff). Please also cite Fruchterman and Reingold (1991), below.
 
 ## Development
 
