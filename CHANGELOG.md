@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 - 2026-12-17
 
 Fixed: input that gave wrong layouts or networks without an error.
 
